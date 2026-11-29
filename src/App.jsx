@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment } from 'react'
+import { useState, useEffect } from 'react'
 
 import data from './content/current.json'
 import { money, igUrl, emphasis } from './content/format.js'
@@ -9,54 +9,18 @@ const IG = igUrl(C)
 const TEL = C.contacto.telefono
 const MAPS = C.contacto.maps
 const PROMOS = C.promos.map((p) => ({ ...p, price: money(p.price) }))
-const ESENCIA = C.esencia
-const AUTORIDAD = C.autoridad
 const OPINIONES = C.opiniones
-const GALERIA = C.galeria
-
-const STAR = 'M12 2.5l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 17.6l-6.2 3.6 1.6-6.9L2.1 9.6l7-.7z'
-const Stars = () => <span className="stars" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <svg key={i} viewBox="0 0 24 24"><path d={STAR} /></svg>)}</span>
+const SOBRE = C.sobre
+// la galería no repite las fotos que ya están en la portada
+const GALERIA = C.galeria.filter((src) => !C.hero.fotos.includes(src))
+// el título se muestra tal cual: los *asteriscos* del panel ya no pintan una palabra de otro color
+const TITULO = emphasis(C.hero.titulo).map((x) => x.t).join('')
 const DESDE = money(Math.min(...C.promos.map((p) => p.price)))
+const wa = (msg) => `https://wa.me/${WA}${msg ? `?text=${encodeURIComponent(msg)}` : ''}`
 
-const NAV = [['#promos', 'Promos'], ['#galeria', 'Galería'], ['#opiniones', 'Opiniones'], ['#eventos', 'Eventos']]
-function Gallery() {
-  return (
-    <ul className="shelf" aria-label="Galería de trabajos">
-      {GALERIA.map((src, i) => (
-        <li key={i}>
-          <img className="ph" src={src} width="264" height="352" decoding="async" loading="lazy"
-            alt={`Diseño de uñas ${i + 1}: semipermanente y decoración`} />
-        </li>
-      ))}
-    </ul>
-  )
-}
+const NAV = [['#precios', 'Precios'], ['#trabajos', 'Trabajos'], ['#pao', 'Quién soy'], ['#opiniones', 'Opiniones']]
 
 export default function App() {
-  // Entrada del hero, una sola vez al cargar. Las secciones de abajo se muestran tal cual,
-  // sin revelado al hacer scroll: quien baja rápido no tiene que esperar al texto.
-  useEffect(() => {
-    const lead = document.querySelector('.hero .lead')
-    if (lead && !lead.dataset.split) {
-      let n = 0
-      const frag = document.createDocumentFragment()
-      lead.textContent.split(/(\s+)/).forEach((t) => {
-        if (!t) return
-        if (/^\s+$/.test(t)) return frag.append(t)
-        const w = document.createElement('span')
-        w.className = 'w'
-        w.style.setProperty('--i', Math.min(n++, 16))
-        w.textContent = t
-        frag.append(w)
-      })
-      lead.replaceChildren(frag)
-      lead.dataset.split = '1'
-    }
-    document.querySelectorAll('.hero-photos .hp').forEach((el, i) => { el.style.transitionDelay = `${120 + i * 60}ms` })
-    const t = setTimeout(() => document.querySelector('.hero')?.classList.add('in'), 40)
-    return () => clearTimeout(t)
-  }, [])
-
   const [f, setF] = useState({ nombre: '', servicio: '', fecha: '', turno: '' })
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
@@ -74,7 +38,7 @@ export default function App() {
   // WhatsApp flotante: se aparta cuando ya hay otro botón de WhatsApp a la vista
   const [waHide, setWaHide] = useState(false)
   useEffect(() => {
-    const zonas = document.querySelectorAll('#eventos, #reserva, .foot')
+    const zonas = document.querySelectorAll('#reserva, .foot')
     if (!zonas.length || !('IntersectionObserver' in window)) return
     const visibles = new Set()
     const io = new IntersectionObserver((entries) => {
@@ -88,7 +52,7 @@ export default function App() {
   const enviar = (e) => {
     e.preventDefault()
     const msg = `Hola! Soy ${f.nombre}. Quiero reservar un turno.\nServicio: ${f.servicio}\nFecha: ${f.fecha || 'a coordinar'}\nTurno: ${f.turno || 'a coordinar'}`
-    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, '_blank')
+    window.open(wa(msg), '_blank')
   }
 
   return (
@@ -100,103 +64,99 @@ export default function App() {
         </button>
         <nav id="menu" aria-label="Principal">
           {NAV.map(([href, t]) => <a key={href} href={href} onClick={close}>{t}</a>)}
-          <a href="#reserva" className="btn btn-sm" onClick={close}>Reservar</a>
+          <a href="#reserva" className="nav-cta" onClick={close}>Reservar turno</a>
         </nav>
       </header>
 
       <main>
-      <section className="hero" id="top">
-        <div className="hero-in">
-          <p className="kicker">{C.hero.kicker}</p>
-          <h1>{emphasis(C.hero.titulo).map((x, i) => (x.em ? <em key={i}>{x.t}</em> : <Fragment key={i}>{x.t}</Fragment>))}</h1>
-          <p className="lead">{C.hero.texto}</p>
-          <div className="row">
-            <a className="btn" href="#reserva">Reservar turno</a>
-            <a className="btn btn-ghost" href="#promos">Ver promos desde {DESDE}</a>
+        <section className="hero" id="top">
+          <div className="hero-in">
+            <h1>{TITULO}</h1>
+            <div className="hero-side">
+              <p className="lead">{C.hero.texto}</p>
+              <a className="btn" href="#reserva">Reservar turno</a>
+              <p className="hero-meta">{C.contacto.lugar} · {C.contacto.ciudad.split(',')[0]} · Semi desde {DESDE}</p>
+            </div>
           </div>
-        </div>
-        <div className="hero-photos" aria-hidden="true">
-          {C.hero.fotos.map((src, i) => <img key={i} className={`hp hp${i + 1}`} src={src} alt="" />)}
-        </div>
-      </section>
+          <div className="hero-photos">
+            {C.hero.fotos.map((src, i) => (
+              <img key={i} src={src} width="525" height="700" alt={`Trabajo de uñas ${i + 1}`} fetchpriority={i === 0 ? 'high' : undefined} />
+            ))}
+          </div>
+        </section>
 
-      <section className="proof" aria-label="Experiencia y reconocimiento">
-        <ul>
-          {AUTORIDAD.map((x, i) => (
-            <li key={i}><strong>{x.n}</strong> <span>{x.t}</span>{x.stars && <Stars />}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="sec">
-        <h2>Lo que nos define</h2>
-        <div className="bento" style={{ '--n': ESENCIA.length <= 5 ? ESENCIA.length : Math.ceil(ESENCIA.length / 2) }}>
-          {ESENCIA.map((x, i) => (
-            <article key={i} className="card" style={{ '--img': `url("${x.img}")` }}>
-              <h3>{x.t}</h3>
-              <p>{x.d}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="sec sec-soft" id="promos">
-        <h2>Promos de uñas</h2>
-        <p className="sub">{C.promosIntro}</p>
-        <ul className="menu">
-          {PROMOS.map((p, i) => (
-            <li key={i} className={`item${p.star ? ' star' : ''}`}>
+        <section className="sec prices" id="precios">
+          <div className="prices-h">
+            <h2>Precios</h2>
+            <p>{C.promosIntro}</p>
+          </div>
+          <ul className="menu">
+            {PROMOS.map((p, i) => (
+              <li key={i} className="item">
+                <div className="item-t">
+                  <h3>{p.name}</h3>
+                  <p>{p.desc}{p.star && <em className="fav"> La que más piden.</em>}</p>
+                </div>
+                <strong>{p.price}</strong>
+                <a className="item-a" href="#reserva" aria-label={`Reservar ${p.name}`} onClick={() => setF({ ...f, servicio: `${p.name} (${p.price})` })}>Reservar</a>
+              </li>
+            ))}
+            <li className="item" id="eventos">
               <div className="item-t">
-                <h3>{p.name}{p.star && <span className="tag">La más pedida</span>}</h3>
-                <p>{p.desc}</p>
+                <h3>{C.eventos.titulo}</h3>
+                <p>{C.eventos.texto}</p>
               </div>
-              <strong>{p.price}</strong>
-              <a className={`btn btn-sm${p.star ? '' : ' btn-ghost'}`} href="#reserva" aria-label={`Elegir ${p.name}`} onClick={() => setF({ ...f, servicio: `${p.name} (${p.price})` })}>Elegir</a>
+              <strong className="item-q">A consultar</strong>
+              <a className="item-a" href={wa(C.eventos.mensaje)} target="_blank" rel="noopener">{C.eventos.boton}</a>
             </li>
-          ))}
-        </ul>
-      </section>
+          </ul>
+        </section>
 
-      <section className="sec sec-wide" id="galeria">
-        <h2>Nuestros trabajos</h2>
-        <Gallery />
-        <p className="sub"><a href={IG} target="_blank" rel="noreferrer">Mirá más en @{C.contacto.instagram}</a></p>
-      </section>
+        <section className="sec gal" id="trabajos">
+          <div className="gal-h">
+            <h2>Trabajos de las últimas semanas</h2>
+            <a href={IG} target="_blank" rel="noreferrer">Más en Instagram, @{C.contacto.instagram}</a>
+          </div>
+          <ul className="grid" aria-label="Galería de trabajos">
+            {GALERIA.map((src, i) => (
+              <li key={i}>
+                <img src={src} width="525" height="700" decoding="async" loading="lazy" alt={`Diseño de uñas ${i + 1}`} />
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section className="sec" id="opiniones">
-        <h2>Lo que dicen las clientas</h2>
-        <div className="rating-wrap">
-          <a className="rating" href={MAPS} target="_blank" rel="noreferrer" aria-label={`${C.rating.score} de 5 en Google, ${C.rating.count} opiniones. Ver en Google Maps`}>
-            <b>{C.rating.score}</b><Stars /><span>{C.rating.count} opiniones en Google</span>
-          </a>
-        </div>
-        <div className="revs">
-          {OPINIONES.map((o, i) => (
-            <figure key={i} className={`rev${i === 0 ? ' lead-q' : ''}`}>
-              <blockquote><p>{o.q}</p></blockquote>
-              <figcaption><b>{o.n}</b><span>{o.m}</span></figcaption>
-            </figure>
-          ))}
-        </div>
-        <p className="sub more"><a href={MAPS} target="_blank" rel="noreferrer">Leer las {C.rating.count} opiniones en Google Maps</a></p>
-      </section>
+        <section className="sec pao" id="pao">
+          {SOBRE.img
+            ? <img className="pao-img" src={SOBRE.img} width="600" height="750" loading="lazy" alt="Pao en su stand de Touch & Go" />
+            : <div className="pao-img pao-falta" role="img" aria-label="Falta la foto de Pao">Falta la foto de Pao en el stand. Se carga desde el panel, en “Quién soy”.</div>}
+          <div className="pao-t">
+            <h2>{SOBRE.titulo}</h2>
+            <p>{SOBRE.texto}</p>
+            <p className="pao-dir">{C.contacto.lugar}, {C.contacto.ciudad}. <a href={MAPS} target="_blank" rel="noreferrer">Cómo llegar</a></p>
+          </div>
+        </section>
 
-      <section className="band" id="eventos">
-        <h2>{C.eventos.titulo}</h2>
-        <p>{C.eventos.texto}</p>
-        <a className="btn" href={`https://wa.me/${WA}?text=${encodeURIComponent(C.eventos.mensaje)}`}>{C.eventos.boton}</a>
-      </section>
+        <section className="sec revs-sec" id="opiniones">
+          <h2>Lo que dicen mis clientas</h2>
+          <p className="rating">
+            <a href={MAPS} target="_blank" rel="noreferrer">{C.rating.score} de 5 en Google, con {C.rating.count} opiniones</a>
+          </p>
+          <div className="revs">
+            {OPINIONES.map((o, i) => (
+              <figure key={i} className="rev">
+                <blockquote><p>{o.q}</p></blockquote>
+                <figcaption>{o.n}, <span>{o.m.charAt(0).toLowerCase() + o.m.slice(1)}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
 
-      <section className="sec" id="reserva">
-        <div className="book">
-          <div>
-            <h2 className="left">{C.reserva.titulo}</h2>
+        <section className="sec book" id="reserva">
+          <div className="book-t">
+            <h2>{emphasis(C.reserva.titulo).map((x) => x.t).join('')}</h2>
             <p>{C.reserva.texto}</p>
-            <dl>
-              <dt>Dónde</dt><dd>{C.contacto.lugar}</dd>
-              <dt>WhatsApp</dt><dd><a href={`https://wa.me/${WA}`}>{TEL}</a></dd>
-              <dt>Instagram</dt><dd><a href={IG} target="_blank" rel="noreferrer">@{C.contacto.instagram}</a></dd>
-            </dl>
+            <p className="book-alt">¿Preferís escribir directo? <a href={wa()}>{TEL}</a></p>
           </div>
           <form onSubmit={enviar}>
             <label>Nombre<input value={f.nombre} onChange={set('nombre')} autoComplete="given-name" required /></label>
@@ -218,44 +178,18 @@ export default function App() {
             </div>
             <button className="btn">Reservar por WhatsApp</button>
           </form>
-        </div>
-      </section>
-
+        </section>
       </main>
+
       <footer className="foot">
-        <div className="foot-in">
-          <div className="foot-brand">
-            <p className="foot-logo">La chica de las uñas</p>
-            <p>{C.footer}</p>
-          </div>
-          <nav aria-label="Secciones del sitio">
-            <h2 className="foot-h">Secciones</h2>
-            <ul>
-              {NAV.map(([href, t]) => <li key={href}><a href={href}>{t}</a></li>)}
-              <li><a href="#reserva">Reservar turno</a></li>
-            </ul>
-          </nav>
-          <nav aria-label="Servicios">
-            <h2 className="foot-h">Servicios</h2>
-            <ul>
-              {PROMOS.map((p, i) => <li key={i}><a href="#promos">{p.name}</a></li>)}
-              <li><a href="#eventos">Uñas para eventos privados</a></li>
-            </ul>
-          </nav>
-          <address>
-            <h2 className="foot-h">Contacto</h2>
-            <p>{C.contacto.lugar}<br />{C.contacto.ciudad}</p>
-            <ul>
-              <li><a href={`https://wa.me/${WA}`} rel="noopener">WhatsApp {TEL}</a></li>
-              <li><a href={IG} target="_blank" rel="noopener noreferrer me">Instagram @{C.contacto.instagram}</a></li>
-              <li><a href={MAPS} target="_blank" rel="noopener noreferrer">Cómo llegar en Google Maps</a></li>
-            </ul>
-          </address>
-        </div>
-        <p className="foot-copy">© {new Date().getFullYear()} La chica de las uñas · Uñas semipermanentes y capping gel en Buenos Aires</p>
+        <p><b>La chica de las uñas</b> · {C.contacto.lugar}, {C.contacto.ciudad}</p>
+        <p>
+          <a href={wa()} rel="noopener">WhatsApp {TEL}</a> · <a href={IG} target="_blank" rel="noopener noreferrer me">Instagram</a> · <a href={MAPS} target="_blank" rel="noopener noreferrer">Google Maps</a>
+        </p>
+        <p className="foot-copy">© {new Date().getFullYear()} · {C.footer}</p>
       </footer>
-      <a className={`wa-float${waHide ? ' is-hidden' : ''}`} href={`https://wa.me/${WA}?text=${encodeURIComponent('¡Hola! Quiero consultar por un turno.')}`}
-        target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp" tabIndex={waHide ? -1 : undefined}>
+      <a className={`wa-float${waHide ? ' is-hidden' : ''}`} href={wa('¡Hola! Quiero consultar por un turno.')}
+        target="_blank" rel="noopener" aria-label="Escribime por WhatsApp" tabIndex={waHide ? -1 : undefined}>
         <picture>
           <source srcSet="/whatsapp.webp" type="image/webp" />
           <img src="/whatsapp.png" alt="" width="64" height="64" />

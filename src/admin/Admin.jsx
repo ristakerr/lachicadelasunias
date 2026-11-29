@@ -40,8 +40,7 @@ const SECTIONS = [
   ['portada', 'Portada'],
   ['galeria', 'Galería'],
   ['opiniones', 'Opiniones'],
-  ['numeros', 'Números'],
-  ['define', 'Lo que nos define'],
+  ['pao', 'Quién soy'],
   ['eventos', 'Eventos y reserva'],
   ['contacto', 'Contacto'],
   ['google', 'Google'],
@@ -152,7 +151,7 @@ function PhotoPicker({ value, onChange, library, onAdd, label }) {
     <div className="pp">
       <span className="f-l">{label}</span>
       <button type="button" className="pp-cur" onClick={() => setOpen(true)}>
-        <img src={value} alt="" /><span>Cambiar</span>
+        {value ? <img src={value} alt="" /> : <i className="pp-none">Sin foto</i>}<span>{value ? 'Cambiar' : 'Elegir'}</span>
       </button>
       {open && (
         <div className="modal" role="dialog" aria-modal="true" aria-label="Elegir foto" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
@@ -252,7 +251,7 @@ export default function Admin() {
 
   const library = useMemo(() => {
     if (!c) return []
-    const all = [...extra, ...c.galeria, ...c.hero.fotos, ...c.esencia.map((e) => e.img), ...DEFAULT.galeria]
+    const all = [...extra, ...c.galeria, ...c.hero.fotos, ...c.esencia.map((e) => e.img), ...(c.sobre.img ? [c.sobre.img] : []), ...DEFAULT.galeria]
     return [...new Set(all)]
   }, [c, extra])
   const addToLib = (url) => setExtra((x) => [url, ...x])
@@ -338,26 +337,22 @@ export default function Admin() {
                   onChange={(v) => setC((cur) => ({ ...cur, promos: cur.promos.map((x) => ({ ...x, star: x === p ? v : (v ? false : x.star) })) }))} />
               </>
             )} />
-          <p className="hint">La primera promo también aparece en la etiqueta de la portada. Las promos se usan en el formulario de reserva y en Google.</p>
+          <p className="hint">Las promos se usan en el formulario de reserva y en Google. El precio más bajo aparece en la portada (Semi desde...).</p>
         </section>
 
         <section id="portada" className="card">
           <h2>Portada</h2>
-          <Field label="Etiqueta de arriba" {...bind(['hero', 'kicker'])} />
-          <Field label="Título" hint="Poné una palabra entre *asteriscos* para resaltarla en rosa." {...bind(['hero', 'titulo'])} />
+          <Field label="Título" {...bind(['hero', 'titulo'])} />
           <Field label="Texto" multiline max={420} {...bind(['hero', 'texto'])} />
-          <Field label="Etiqueta flotante" {...bind(['hero', 'chip'])} />
           <div className="photos3">
             {c.hero.fotos.map((src, i) => <PhotoPicker key={i} label={['Izquierda', 'Centro', 'Derecha'][i]} value={src} onChange={set(['hero', 'fotos', i])} library={library} onAdd={addToLib} />)}
           </div>
-          <div className="two">
-            {c.franja.map((t, i) => <Field key={i} label={`Franja rosa · texto ${i + 1}`} value={t} onChange={set(['franja', i])} />)}
-          </div>
+          <p className="hint">Las tres fotos van de borde a borde debajo del texto. La galería no las repite.</p>
         </section>
 
         <section id="galeria" className="card">
           <h2>Galería <span className="count">{c.galeria.length} fotos</span></h2>
-          <p className="hint">Se muestran en la cinta de “Nuestros trabajos”. Ideal: fotos verticales.</p>
+          <p className="hint">Se muestran en la grilla de trabajos (sin las 3 de la portada). Ideal: fotos verticales.</p>
           <div className="gal">
             {c.galeria.map((src, i) => (
               <figure key={src + i} className="gal-i">
@@ -388,36 +383,18 @@ export default function Admin() {
             )} />
         </section>
 
-        <section id="numeros" className="card">
-          <h2>Números</h2>
-          <p className="hint">Las tarjetas grandes debajo de la portada.</p>
-          <List items={c.autoridad} onChange={set(['autoridad'])} max={4} min={1} addLabel="Agregar número"
-            blank={{ n: '', t: '', d: '', stars: false }}
-            title={(x) => `${x.n} ${x.t}`.trim() || 'Nuevo'}
-            render={(x, s) => (
-              <>
-                <div className="two"><Field label="Número" value={x.n} onChange={s('n')} placeholder="+20" /><Field label="Título" value={x.t} onChange={s('t')} /></div>
-                <Field label="Detalle" value={x.d} onChange={s('d')} />
-                <Toggle label="Mostrar estrellas" checked={x.stars} onChange={s('stars')} />
-              </>
-            )} />
-        </section>
-
-        <section id="define" className="card">
-          <h2>Lo que nos define</h2>
-          <List items={c.esencia} onChange={set(['esencia'])} max={8} min={1} addLabel="Agregar tarjeta"
-            blank={{ t: 'Nueva', d: '', img: c.galeria[0] }}
-            title={(x) => x.t || 'Sin título'}
-            render={(x, s) => (
-              <div className="row-img">
-                <PhotoPicker label="Foto" value={x.img} onChange={s('img')} library={library} onAdd={addToLib} />
-                <div><Field label="Título" value={x.t} onChange={s('t')} /><Field label="Texto" value={x.d} onChange={s('d')} /></div>
-              </div>
-            )} />
+        <section id="pao" className="card">
+          <h2>Quién soy</h2>
+          <p className="hint">La presentación de Pao. Una foto suya en el stand (vertical) hace que el sitio se sienta de una persona real.</p>
+          <div className="row-img">
+            <PhotoPicker label="Foto" value={c.sobre.img} onChange={set(['sobre', 'img'])} library={library} onAdd={addToLib} />
+            <div><Field label="Título" {...bind(['sobre', 'titulo'])} /><Field label="Texto" multiline max={420} {...bind(['sobre', 'texto'])} /></div>
+          </div>
         </section>
 
         <section id="eventos" className="card">
           <h2>Eventos y reserva</h2>
+          <p className="hint">Eventos aparece como la última línea de la lista de precios.</p>
           <Field label="Título de eventos" {...bind(['eventos', 'titulo'])} />
           <Field label="Texto de eventos" multiline max={420} {...bind(['eventos', 'texto'])} />
           <div className="two">
