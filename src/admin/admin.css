@@ -126,3 +126,4 @@ button{font:inherit;color:inherit}
 @keyframes pulse{50%{opacity:.35}}
 @media(max-width:560px){.bar-in{flex-direction:column;align-items:stretch;padding:.8rem}.bar-a .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar p::before{animation:none!important}}
+.pp-none{display:flex;align-items:center;justify-content:center;height:100%;font-style:normal;font-size:.85rem;color:var(--mute,#725c68)}

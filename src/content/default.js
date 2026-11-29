@@ -21,6 +21,11 @@ export default {
     fotos: ['/trabajos/trabajo-2.jpg', '/trabajos/trabajo-4.jpg', '/trabajos/trabajo-6.jpg'],
   },
   franja: ['Stand Touch & Go', 'Eventos privados por MD'],
+  sobre: {
+    titulo: 'Soy Pao',
+    texto: 'Hago uñas hace más de 20 años: esculpidas, acrílico, semipermanente y capping gel. Atiendo en mi stand de Touch & Go, y muchas de mis clientas vienen hace más de diez años.',
+    img: '',
+  },
   autoridad: [
     { n: '+20', t: 'años de experiencia', d: 'Esculpidas, acrílico y semipermanente', stars: false },
     { n: '5.0', t: 'en Google', d: '36 opiniones de clientas', stars: true },
@@ -49,14 +54,14 @@ export default {
     { q: 'Hace 8 años que voy y no la cambio por nada. Además de las uñas hermosas que hace, me ahorro ir a la psicóloga.', n: 'Flor Y.', m: 'Clienta hace 8 años' },
   ],
   eventos: {
-    titulo: '¿Tenés un evento?',
-    texto: 'Cumpleaños, despedidas, casamientos. Vamos a donde estés. Contratación por mensaje directo.',
-    boton: 'Consultar por evento',
+    titulo: 'Eventos privados',
+    texto: 'Voy a cumpleaños, despedidas y casamientos. Escribime y lo coordinamos.',
+    boton: 'Consultar',
     mensaje: 'Hola! Quiero consultar por un evento privado.',
   },
   reserva: {
     titulo: 'Tu turno, a un mensaje',
-    texto: 'Completá tus datos y confirmá por WhatsApp. Te respondemos para dejar el turno agendado.',
+    texto: 'Completá tus datos y se abre WhatsApp con el mensaje listo. Te contesto para dejar el turno agendado.',
     turnos: ['Mañana', 'Tarde'],
   },
   footer: 'Uñas semipermanentes, capping gel y diseños para eventos privados en Buenos Aires. Más de 20 años de experiencia.',
